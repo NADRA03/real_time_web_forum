@@ -1,0 +1,193 @@
+.login-and-signup {
+    display: flex; /* Enable Flexbox */
+    flex-direction: row; /* Arrange children in a row */
+    align-items: center; /* Center items vertically */
+    justify-content: space-between; /* Space out items evenly */
+    margin-top: 100px;
+    margin-left: 15%;
+
+#login-form,
+#signup-form  {
+    position: absolute; /* Position it absolutely to the parent */
+    top: 200px; /* Adjust according to your design */
+    left: 50%; /* Center horizontally */
+    color: white;
+    transform: translateX(-50%); /* Shift back by 50% of its width */
+    width: 300px; /* Set a fixed width for the form */
+    background: black; /* Add background for better visibility */
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); /* Optional: Add shadow for depth */
+    padding: 20px; /* Optional: Add padding */
+    z-index: 1000; /* Ensure it appears above other content */
+    display: none; /* Keep it hidden initially */
+    border: 1px solid rgb(62, 65, 68);
+}
+
+.logo{
+    width: 600px; /* Example width */
+    height: 600px; /* Example height */
+    fill: white; /* Example color */
+    margin-bottom: 130px;
+    margin-right: 300px;
+    margin-left: 200px;
+}
+
+/* Close Button Styles */
+#closeLoginForm {
+    background-color: transparent;
+    position: absolute; /* Position it absolutely within the form */
+    background: none; /* No background */
+    border: none; /* No border */
+    font-size: 16px; /* Font size for the close button */
+    cursor: pointer; /* Change cursor to pointer */
+    color: rgb(62, 65, 68); /* Color for the close button */
+}
+
+#closeSignupForm {
+    background-color: transparent;
+    position: absolute; /* Position it absolutely within the form */
+    background: none; /* No background */
+    border: none; /* No border */
+    font-size: 16px; /* Font size for the close button */
+    cursor: pointer; /* Change cursor to pointer */
+    color: rgb(62, 65, 68); /* Color for the close button */
+}
+
+/* Form Header */
+.h1 {
+    font-size: 30px; /* Font size for the heading */
+    margin-bottom: 15px; /* Space below the heading */
+    text-align: center; /* Center the heading */
+    font-family: "Heavy";
+}
+
+.title {
+    font-size: 70px;
+    font-family: "Heavy";
+}
+
+.title2 {
+    font-family: "Heavy";
+    margin-bottom: 50px;
+}
+/* Labels */
+.label {
+    display: block; /* Block display to have full width */
+    margin-bottom: 5px; /* Space below the label */
+    font-family: "Regular";
+    font-size: 16px;
+}
+
+#username-label {
+margin-top: 30px;
+}
+
+
+/* Input Fields */
+input {
+    width: 100%; /* Full width for input fields */
+    padding: 10px; /* Padding inside the input */
+    margin-bottom: 15px; /* Space below the input */
+    border: none; /* Remove the default border */
+    box-sizing: border-box; /* Include padding in the width calculation */
+    background-color: black !important; /* Set background color */
+    color: white; /* Ensure text is visible on the black background */
+    outline: none; /* Remove the default focus outline */
+}
+
+/* Styling for the input field when it gains focus */
+input:focus {
+    outline: none; /* Prevent the browser's default outline */
+    border-bottom: 1px solid gray; /* Optional: Add a custom border when focused */
+}
+
+/* Submit Button */
+#loginButton,
+#signupButton {
+    width: 100%; /* Full width for the button */
+    padding: 10px; /* Padding for the button */
+    background-color: transparent; /* Primary color for the button */
+    color: white; /* White text color */
+    border: none; /* No border */
+    border-radius: 30px; /* Rounded corners */
+    cursor: pointer; /* Change cursor to pointer */
+    font-size: 25px; /* Font size */
+    margin-top: 10px;
+    font-family: "Heavy";
+}
+
+/* Sign Up Button */
+button[type="button"] {
+    width: 100%; /* Full width for the button */
+    padding: 10px; /* Padding for the button */
+    background-color: #f8f9fa; /* Light background color */
+    color: #007bff; /* Primary color for text */
+    border: 1px solid #007bff; /* Border matching the text color */
+    border-radius: 4px; /* Rounded corners */
+    cursor: pointer; /* Change cursor to pointer */
+    font-size: 16px; /* Font size */
+    margin-top: 10px; /* Space above the button */
+}
+
+/* Sign Up Button Hover Effect */
+button[type="button"]:hover {
+    background-color: #e2e6ea; /* Slightly darker on hover */
+}
+
+#goToLoginButton,
+#goToSignupButton {
+    background-color: #1DA1F2; /* Primary color */
+    color: white; /* Text color */
+    padding: 10px 20px; /* Vertical and horizontal padding */
+    width: 280px;
+    border: none; /* Remove default border */
+    border-radius: 30px; /* Rounded corners */
+    font-size: 16px; /* Font size */
+    cursor: pointer; /* Change cursor to pointer on hover */
+    transition: background-color 0.3s, transform 0.2s; /* Transition effects */
+    margin-right: 500px;
+    padding: 12px;
+    font-family: "Bold";
+    margin-bottom: 15px;
+}
+
+#goToLoginButton {
+    background-color: black; /* Primary color */
+    color: #1DA1F2; /* Text color */
+    border: 1px solid rgb(62, 65, 68); /* Border matching the text color */
+    margin-top: 10px;
+}
+
+#goToSignupButton {
+    margin-top: 10px;
+}
+
+
+#goToLoginButton:hover, 
+#goToSignupButton:hover {
+    transform: scale(1.05); /* Slightly enlarge button */
+}
+
+#goToLoginButton:focus,
+#goToSignupButton:focus {
+    outline: none; /* Remove default focus outline */
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5); /* Add shadow on focus */
+}
+
+.nav {
+    margin-bottom: 200px;
+}
+
+.text {
+    display: flex;
+    align-items: center;
+    font-size: 24px;
+  }
+  
+  .line {
+    flex: 0.16;
+    height: 1px;
+    background-color: rgb(62, 65, 68);
+    margin: 0 5px;
+  }
+
+}

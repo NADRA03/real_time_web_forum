@@ -1,0 +1,126 @@
+
+.home {
+    font-family: "Regular";
+}
+
+
+.input-container {
+    font-family: "Regular";
+    display: flex;
+    flex-direction: column; /* Stack input, line, and button vertically */
+    gap: 10px; /* Space between input and button */
+    padding: 10px;
+    width: 100%; /* Ensure it takes full width */
+}
+
+/* User Image Styling */
+.user-image {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    margin-right: 10px; /* Space between image and input */
+    object-fit: cover;
+    align-self: flex-start; /* Align image to the left */
+}
+
+/* Input Field Container Styling (Horizontal layout for image and input) */
+.input-field-container {
+    display: flex;
+    align-items: center; /* Vertically center the image and input */
+    width: 100%; /* Ensure it takes full width */
+    margin-bottom: 10px;
+}
+
+/* Input Field Styling */
+.input-container input[type="text"] {
+    font-family: "Regular";
+    padding: 10px;
+    font-size: 25px;
+    border: none;
+    color: white;
+    background-color: black;
+    width: 100%; /* Make input take full width */
+}
+
+.input-container input[type="text"]:focus {
+    outline: none; /* Remove default outline */
+    border: none; /* Remove border */
+}
+/* Line between input and button */
+.input-container .line {
+    height: 1px;
+    background-color: rgb(62, 65, 68); 
+    width: 100%;
+}
+
+/* Post Button Styling */
+.post-button {
+    font-family: "Regular";
+    background-color: white;
+    color: black;
+    font-weight: bold;
+    padding: 10px;
+    margin-left: 80%;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 16px;
+    width: 70px;
+    transition: background-color 0.3s ease;
+}
+
+/* Post Button Hover Styling */
+.post-button:hover {
+    background-color: #f0f0f0;
+}
+
+/* Post Button Disabled Styling */
+.post-button:disabled {
+    background-color: #d6d6d6;
+    cursor: not-allowed;
+}
+
+
+
+
+
+
+
+
+/* Styling for Posts Section */
+.post {
+    padding: 15px;
+    margin-bottom: 0px;
+    border-bottom: 2px solid rgb(62, 65, 68); 
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    height: 150px;
+}
+.post-image {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    margin-right: 10px; /* Space between image and input */
+    object-fit: cover;
+    align-self: flex-start; /* Align image to the left */
+    position: relative;
+    top: 40px;
+}
+.post p {
+    margin: 5px 0;
+}
+
+/* Styling for "No Posts Available" Message */
+.no-posts-message {
+    text-align: center;
+    font-size: 18px;
+    color: #999;
+}
+
+.content {
+    position: relative;
+    top: 40px;
+    color: white;
+    left: 65px;
+}
+
+
