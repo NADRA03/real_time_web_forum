@@ -23,6 +23,7 @@ type Invitation struct {
 type ChatDetails struct {
     ChatID    int       `json:"chat_id"`
     ChatName  string    `json:"chat_name"`
+    ChatType  string    `json:"type"`
     ImageURL  string    `json:"image_url"`
     Users     []User    `json:"users"`
     Messages  []Message  `json:"messages"`
@@ -34,6 +35,7 @@ type Message struct {
     MessageText sql.NullString  `json:"message_text"`
     ImageURL    sql.NullString  `json:"image_url"`
     CreatedAt   sql.NullTime    `json:"created_at"`
+    SenderName  sql.NullString  `json:"sender_name"`
 }
 
 
@@ -47,7 +49,7 @@ type ChatsHandler struct{
 
 //create group chat
 func (h *ChatsHandler) CreateChatHandler(w http.ResponseWriter, r *http.Request) {
-    log.Println("Chat is being created")
+    // log.Println("Chat is being created")
 
     session, err := ValidateSession(w, r, db)
     if err != nil {
@@ -67,10 +69,10 @@ func (h *ChatsHandler) CreateChatHandler(w http.ResponseWriter, r *http.Request)
     image := r.FormValue("image") 
     chatType := r.FormValue("type") 
 
-    log.Println("Parsed form values:", name, bio, image, chatType) 
+    // log.Println("Parsed form values:", name, bio, image, chatType) 
 
     if chatType != "private" && chatType != "group" {
-        log.Println("Invalid chat type provided, defaulting to 'private'")
+        // log.Println("Invalid chat type provided, defaulting to 'private'")
         chatType = "private" 
     }
 
@@ -109,7 +111,7 @@ func (h *ChatsHandler) CreateChatHandler(w http.ResponseWriter, r *http.Request)
 
 // private chat
 func (h *ChatsHandler) CreateDirectHandler(w http.ResponseWriter, r *http.Request) {
-    log.Println("Processing chat creation or redirection")
+    // log.Println("Processing chat creation or redirection")
 
     session, err := ValidateSession(w, r, db)
     if err != nil {
@@ -135,7 +137,7 @@ func (h *ChatsHandler) CreateDirectHandler(w http.ResponseWriter, r *http.Reques
         WHERE c.type = 'private' AND cu1.user_id = ? AND cu2.user_id = ?`
     err = db.QueryRow(query, session.UserID, otherUserID).Scan(&existingChatID)
     if err == nil {
-        log.Println("Private chat already exists. Redirecting to chat ID:", existingChatID)
+        // log.Println("Private chat already exists. Redirecting to chat ID:", existingChatID)
         response := map[string]string{
             "redirectUrl": fmt.Sprintf("/chat/%d", existingChatID),
         }
@@ -144,7 +146,7 @@ func (h *ChatsHandler) CreateDirectHandler(w http.ResponseWriter, r *http.Reques
         return
     }
 
-    log.Println("No existing private chat found. Creating a new chat.")
+    // log.Println("No existing private chat found. Creating a new chat.")
     var newChatID int
     insertChatQuery := "INSERT INTO chats (chat_name, bio, type, image) VALUES (?, ?, ?, ?) RETURNING id"
     err = db.QueryRow(insertChatQuery, "Untitled Chat", "", "private", "").Scan(&newChatID)
@@ -164,7 +166,7 @@ func (h *ChatsHandler) CreateDirectHandler(w http.ResponseWriter, r *http.Reques
         return
     }
 
-    log.Println("New private chat created. Redirecting to chat ID:", newChatID)
+    // log.Println("New private chat created. Redirecting to chat ID:", newChatID)
     response := map[string]string{
         "redirectUrl": fmt.Sprintf("/chat/%d", newChatID),
     }
@@ -217,13 +219,13 @@ func (h *ChatsHandler) AddUserToChatHandler(w http.ResponseWriter, r *http.Reque
         return
     }
 
-    log.Println("User added to chat successfully:", userID, "to chat ID:", chatID)
+    // log.Println("User added to chat successfully:", userID, "to chat ID:", chatID)
     w.WriteHeader(http.StatusNoContent)
 }
 
 // All chats
 func (h *ChatsHandler) GetUserChatsHandler(w http.ResponseWriter, r *http.Request) {
-    log.Println("Request received to send chats")
+    // log.Println("Request received to send chats")
 
     session, err := ValidateSession(w, r, db)
     if err != nil {
@@ -253,6 +255,15 @@ func (h *ChatsHandler) GetUserChatsHandler(w http.ResponseWriter, r *http.Reques
                 )
                 ELSE c.image
             END AS chat_image_url,
+            CASE 
+                WHEN c.type = 'private' THEN (
+                    SELECT u.status 
+                    FROM users u
+                    JOIN chat_users cu ON u.id = cu.user_id
+                    WHERE cu.chat_id = c.id AND u.id != ?
+                )
+                ELSE NULL
+            END AS chat_status,
             c.type AS chat_type,
             COALESCE(m.message_text, '') AS last_message_text,
             COALESCE(m.created_at, '') AS last_message_created_at
@@ -270,7 +281,7 @@ func (h *ChatsHandler) GetUserChatsHandler(w http.ResponseWriter, r *http.Reques
         WHERE cu.user_id = ?
     `
 
-    rows, err := db.Query(query, session.UserID, session.UserID, session.UserID)
+    rows, err := db.Query(query, session.UserID, session.UserID, session.UserID, session.UserID)
     if err != nil {
         log.Printf("Error executing query: %v", err)
         http.Error(w, "Error fetching user chats", http.StatusInternalServerError)
@@ -282,7 +293,8 @@ func (h *ChatsHandler) GetUserChatsHandler(w http.ResponseWriter, r *http.Reques
     for rows.Next() {
         var chat Chat
         var chatImageURL sql.NullString
-        if err := rows.Scan(&chat.ChatID, &chat.Name, &chatImageURL, &chat.Type, &chat.LastMessage.MessageText, &chat.LastMessage.CreatedAt); err != nil {
+        var chatStatus sql.NullString
+        if err := rows.Scan(&chat.ChatID, &chat.Name, &chatImageURL, &chatStatus, &chat.Type, &chat.LastMessage.MessageText, &chat.LastMessage.CreatedAt); err != nil {
             log.Printf("Error scanning chat data: %v", err)
             http.Error(w, "Error scanning chat data", http.StatusInternalServerError)
             return
@@ -292,6 +304,12 @@ func (h *ChatsHandler) GetUserChatsHandler(w http.ResponseWriter, r *http.Reques
             chat.ImageURL = chatImageURL.String
         } else {
             chat.ImageURL = ""
+        }
+
+        if chatStatus.Valid {
+            chat.Status = chatStatus.String
+        } else {
+            chat.Status = ""
         }
 
         chats = append(chats, chat)
@@ -309,6 +327,7 @@ func (h *ChatsHandler) GetUserChatsHandler(w http.ResponseWriter, r *http.Reques
         http.Error(w, "Error encoding response as JSON", http.StatusInternalServerError)
     }
 }
+
 
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// 
@@ -344,7 +363,7 @@ func CreateInvitationHandler(h *ChatsHandler) http.HandlerFunc {
 
 //all chat details and first 10 messages
 func (h *ChatsHandler) GetChatDetailsHandler(w http.ResponseWriter, r *http.Request) {
-    log.Println("Request received to fetch chat details")
+    // log.Println("Request received to fetch chat details")
 
     _, err := ValidateSession(w, r, db)
     if err != nil {
@@ -364,6 +383,7 @@ func (h *ChatsHandler) GetChatDetailsHandler(w http.ResponseWriter, r *http.Requ
         SELECT 
             c.id AS chat_id,
             c.chat_name,
+            c.type,
             c.image AS image_url,
             u.id AS user_id,
             u.username AS name,
@@ -391,7 +411,7 @@ func (h *ChatsHandler) GetChatDetailsHandler(w http.ResponseWriter, r *http.Requ
         var userName string
         var profileImage sql.NullString
 
-        err := rows.Scan(&chatDetails.ChatID, &chatDetails.ChatName, &chatDetails.ImageURL, &userID, &userName, &profileImage)
+        err := rows.Scan(&chatDetails.ChatID, &chatDetails.ChatName, &chatDetails.ChatType,&chatDetails.ImageURL, &userID, &userName, &profileImage)
         if err != nil {
             log.Printf("Error scanning chat data: %v", err)
             http.Error(w, "Error scanning chat data", http.StatusInternalServerError)
@@ -459,14 +479,14 @@ func (h *ChatsHandler) GetChatDetailsHandler(w http.ResponseWriter, r *http.Requ
         log.Printf("Error encoding response: %v", err)
         http.Error(w, "Error sending response", http.StatusInternalServerError)
     } else {
-        log.Println("Sent chat details successfully")
+        // log.Println("Sent chat details successfully")
     }
 }
 
 
 //more 10 messages
 func (h *ChatsHandler) GetMoreMessagesHandler(w http.ResponseWriter, r *http.Request) {
-    log.Println("Request received to fetch more messages")
+    // log.Println("Request received to fetch more messages")
 
     _, err := ValidateSession(w, r, db)
     if err != nil {
@@ -533,7 +553,95 @@ func (h *ChatsHandler) GetMoreMessagesHandler(w http.ResponseWriter, r *http.Req
         log.Printf("Error encoding response: %v", err)
         http.Error(w, "Error sending response", http.StatusInternalServerError)
     } else {
-        log.Println("Sent more messages successfully")
+        // log.Println("Sent more messages successfully")
+    }
+}
+
+func (h *ChatsHandler) GetAllLastMessagesHandler(w http.ResponseWriter, r *http.Request) {
+    // log.Println("Request received to fetch last messages of all chats")
+
+    // Validate session and get the session details
+    session, err := ValidateSession(w, r, db)
+    if err != nil {
+        log.Printf("Session validation error: %v", err)
+        http.Error(w, "Session invalid or expired", http.StatusUnauthorized)
+        return
+    }
+
+    // Get user ID from the session
+    userID := session.UserID
+
+    // Query to get the last message for each chat the user is part of, excluding messages from the current user
+    query := `
+        SELECT 
+            m.message_text,
+            u.username AS sender_name
+        FROM chats c
+        LEFT JOIN chat_users cu ON c.id = cu.chat_id
+        LEFT JOIN messages m ON c.id = m.chat_id
+        LEFT JOIN users u ON m.user_id = u.id
+        WHERE cu.user_id = ? 
+          AND m.created_at >= datetime('now','-6 seconds') 
+          AND m.user_id != ?  -- Exclude messages written by the current user
+        ORDER BY m.created_at DESC`
+
+    rows, err := db.Query(query, userID, userID)
+    if err != nil {
+        log.Printf("Error executing query: %v", err)
+        http.Error(w, "Error fetching messages", http.StatusInternalServerError)
+        return
+    }
+    defer rows.Close()
+
+    var lastMessages []struct {
+        MessageText string `json:"message_text"`
+        SenderName  string `json:"sender_name"`
+    }
+
+    // Loop through rows to build the response
+    for rows.Next() {
+        var message struct {
+            MessageText string `json:"message_text"`
+            SenderName  string `json:"sender_name"`
+        }
+
+        err := rows.Scan(&message.MessageText, &message.SenderName)
+        if err != nil {
+            log.Printf("Error scanning message data: %v", err)
+            http.Error(w, "Error scanning message data", http.StatusInternalServerError)
+            return
+        }
+
+        lastMessages = append(lastMessages, message)
+    }
+
+    if err = rows.Err(); err != nil {
+        log.Printf("Error iterating over rows: %v", err)
+        http.Error(w, "Error processing messages", http.StatusInternalServerError)
+        return
+    }
+
+    // Send the response
+    w.Header().Set("Content-Type", "application/json")
+    if len(lastMessages) == 0 {
+        err = json.NewEncoder(w).Encode(struct {
+            Message string `json:"message"`
+        }{Message: "No new messages in the last 3 seconds"})
+    } else {
+        err = json.NewEncoder(w).Encode(struct {
+            LastMessages []struct {
+                MessageText string `json:"message_text"`
+                SenderName  string `json:"sender_name"`
+            } `json:"last_messages"`
+        }{LastMessages: lastMessages})
+    }
+
+    if err != nil {
+        log.Printf("Error encoding response: %v", err)
+        http.Error(w, "Error sending response", http.StatusInternalServerError)
+    } else {
+        // log.Println("Sent last messages successfully")
+        // log.Println(lastMessages)
     }
 }
 
