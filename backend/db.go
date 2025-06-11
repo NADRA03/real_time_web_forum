@@ -1,31 +1,30 @@
-package twitter
+package forum
 
 import (
 	"database/sql"
 	"log"
 	"path/filepath"
-	_ "github.com/mattn/go-sqlite3"
+	 _ "modernc.org/sqlite"
 )
 
 var db *sql.DB
 
-// InitializeDB initializes the database connection
+
 func InitializeDB() {
     var err error
-    db, err = sql.Open("sqlite3", "backend/forum.db") // Make sure this path is correct
+    db, err = sql.Open("sqlite", "backend/forum.db") 
     if err != nil {
         log.Fatalf("Failed to open database: %v", err)
     }
 
-    // Log the database path for verification
-    dbPath, err := filepath.Abs("./forum.db")
+    dbPath, err := filepath.Abs("./backend/forum.db")
     if err != nil {
         log.Fatalf("Failed to get absolute path of database: %v", err)
     }
     log.Printf("Using database at: %s", dbPath)
 
     schema := getSchema()
-	// Create all tables
+
 	_, err = db.Exec(schema)
 	if err != nil {
 		log.Fatalf("error creating tables: %v", err)
@@ -38,30 +37,29 @@ func InitializeDB() {
 
 func getSchema() string {
 	return `
-
+	    CREATE TABLE IF NOT EXISTS users (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		username TEXT UNIQUE NOT NULL,
+		email TEXT UNIQUE NOT NULL,
+		first_name TEXT NOT NULL,
+		last_name TEXT NOT NULL,
+		age INTEGER NOT NULL,
+		gender TEXT NOT NULL,
+		password TEXT NOT NULL,
+		created_at DATETIME NOT NULL,
+		image_url VARCHAR(255),
+		lastActivity TIMESTAMP,
+		status TEXT DEFAULT 'offline'
+    );
 		CREATE TABLE IF NOT EXISTS Posts (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		user_id INTEGER NOT NULL,
-		title TEXT NOT NULL,
 		content TEXT NOT NULL,
 		created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+		category TEXT NOT NULL,
 		FOREIGN KEY (user_id) REFERENCES users(id)
 	);
-
-	CREATE TABLE IF NOT EXISTS Categories (
-		id INTEGER PRIMARY KEY AUTOINCREMENT,
-		name TEXT NOT NULL UNIQUE
-	);
-	-- PostCategories table
-	CREATE TABLE IF NOT EXISTS PostCategories (
-		post_id INTEGER NOT NULL,
-		category_id INTEGER NOT NULL,
-		PRIMARY KEY (post_id, category_id),
-		FOREIGN KEY (post_id) REFERENCES Posts(id),
-		FOREIGN KEY (category_id) REFERENCES Categories(id)
-	);
-
-	CREATE TABLE IF NOT EXISTS Comments (
+		CREATE TABLE IF NOT EXISTS Comments (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		post_id INTEGER NOT NULL,
 		user_id INTEGER NOT NULL,
@@ -71,24 +69,50 @@ func getSchema() string {
 		FOREIGN KEY (post_id) REFERENCES Posts(id),
 		FOREIGN KEY (user_id) REFERENCES Users(id)
 	);
-
-	INSERT INTO Categories (name) SELECT 'Technology' WHERE NOT EXISTS (SELECT 1 FROM Categories WHERE name = 'Technology');
-	INSERT INTO Categories (name) SELECT 'Sports' WHERE NOT EXISTS (SELECT 1 FROM Categories WHERE name = 'Sports');
-	INSERT INTO Categories (name) SELECT 'Music' WHERE NOT EXISTS (SELECT 1 FROM Categories WHERE name = 'Music');
-	INSERT INTO Categories (name) SELECT 'Movies' WHERE NOT EXISTS (SELECT 1 FROM Categories WHERE name = 'Movies');
-	INSERT INTO Categories (name) SELECT 'Food' WHERE NOT EXISTS (SELECT 1 FROM Categories WHERE name = 'Food');
-	INSERT INTO Categories (name) SELECT 'Travel' WHERE NOT EXISTS (SELECT 1 FROM Categories WHERE name = 'Travel');
-	INSERT INTO Categories (name) SELECT 'Science' WHERE NOT EXISTS (SELECT 1 FROM Categories WHERE name = 'Science');
-	INSERT INTO Categories (name) SELECT 'Books' WHERE NOT EXISTS (SELECT 1 FROM Categories WHERE name = 'Books');
-	INSERT INTO Categories (name) SELECT 'Gaming' WHERE NOT EXISTS (SELECT 1 FROM Categories WHERE name = 'Gaming');
-	INSERT INTO Categories (name) SELECT 'Health' WHERE NOT EXISTS (SELECT 1 FROM Categories WHERE name = 'Health');
-
-	`
-	
-	
+		CREATE TABLE IF NOT EXISTS Sessions (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		user_id INTEGER NOT NULL,
+		token TEXT NOT NULL,
+		created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+		expires_at TIMESTAMP NOT NULL,
+		FOREIGN KEY (user_id) REFERENCES users (id)
+	); 
+		CREATE TABLE IF NOT EXISTS messages (
+		message_id INTEGER PRIMARY KEY AUTOINCREMENT,
+		sender_id INTEGER NOT NULL,
+		receiver_id INTEGER NOT NULL,
+		message_text TEXT,         
+		created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+		FOREIGN KEY (sender_id) REFERENCES users(id),
+		FOREIGN KEY (receiver_id) REFERENCES users(id)
+    );
+	`	
 }
 
-// GetDB returns the database connection
+	// -- Insert sample users
+	// INSERT INTO users (username, email, first_name, last_name, age, gender, password, created_at, image_url, status)
+	// VALUES 
+	// ('john_doe', 'john@example.com', 'John', 'Doe', 30, 'Male', 'hashed_password_1', CURRENT_TIMESTAMP, '', 'online'),
+	// ('jane_smith', 'jane@example.com', 'Jane', 'Smith', 25, 'Female', 'hashed_password_2', CURRENT_TIMESTAMP, '', 'offline');
+
+	// -- Insert sample posts
+	// INSERT INTO Posts (user_id, content, category)
+	// VALUES 
+	// (1, 'Hello world! This is my first post.', 'General'),
+	// (2, 'Anyone here love Go programming?', 'Programming');
+
+	// -- Insert sample comments
+	// INSERT INTO Comments (post_id, user_id, content, username)
+	// VALUES 
+	// (1, 2, 'Welcome to the forum!', 'jane_smith'),
+	// (2, 1, 'Yes, Go is awesome!', 'john_doe');
+
+	// -- Insert sample messages
+	// INSERT INTO messages (sender_id, receiver_id, message_text)
+	// VALUES 
+	// (1, 2, 'Hey Jane, nice to meet you!'),
+	// (2, 1, 'Hi John! Great to connect.');
+
 func GetDB() *sql.DB {
 	log.Println("Returned db.") 
 	return db
