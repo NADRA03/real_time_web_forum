@@ -1,6 +1,8 @@
 import { fetchPostAndComments } from "/post.js";
 import { getSession } from "/session.js";
 import { fetchAllPosts, setupPostForm } from "/posts.js";
+import { setupSignupForm } from "/login.js";
+import { setupLoginForm } from "/login.js";
 
 export function navigate(path) {
     history.pushState({}, '', path);
@@ -18,12 +20,17 @@ export function navigate(path) {
   
     if (path === "/login") {
       app.appendChild(loginTemplate.content.cloneNode(true));
+      setupLoginForm();
     } else if (path === "/signup") {
       app.appendChild(signupTemplate.content.cloneNode(true));
+      setupSignupForm();
     } else if (path === "/welcome") {
       app.appendChild(welcomeTemplate.content.cloneNode(true));
     } else if (path.startsWith("/post/")) {
+
       app.appendChild(chatTemplate.content.cloneNode(true));
+
+      document.getElementById("new-post-btn").style.display = "none";
       getSession();
       setupPostForm();
     

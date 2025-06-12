@@ -1,4 +1,5 @@
 import { socket } from "/session.js";
+import { showToast } from "/posts.js";
 
 let user = null;
 let partner = null;
@@ -24,34 +25,45 @@ export function openChatWith(userID, username) {
 }
 
 function fetchMessages() {
-const chatForm = document.getElementById("chat-form");
-    if (chatForm) {
-      chatForm.addEventListener("submit", function (e) {
-        e.preventDefault();
-        const input = document.getElementById("default-search");
-        const text = input.value.trim();
-        if (text) {
-          sendMessageToSocket(text);
-          input.value = "";
-        }
-      });
+  const chatForm = document.getElementById("chat-form");
+
+  if (chatForm) {
+    chatForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const input = document.getElementById("default-search");
+      const text = input.value.trim();
+
+      if (!text) return;
+
+      if (text.length > 200) {
+        showToast("Message is too long. Maximum 200 characters.");
+        return;
+      }
+
+      sendMessageToSocket(text);
+      input.value = "";
+    });
   }
+
   fetch(`/api/messages?user1=${user.user_id}&user2=${currentChatUserID}&limit=${limit}&offset=${offset}`)
     .then(res => res.json())
     .then(messages => {
-        if (!Array.isArray(messages)) {
-          messages = [];
-        }
-        if (messages.length > 0) {
-          renderChatMessages(messages, partner, false);
-          offset += messages.length;
-        }
-        isLoadingMore = false;
-      })
+      if (!Array.isArray(messages)) {
+        messages = [];
+      }
 
-      const chatBox = document.getElementById("chat-messages");
-      if (!chatBox) return;
-      chatBox.innerHTML = "";
+      if (messages.length > 0) {
+        renderChatMessages(messages, partner, false);
+        offset += messages.length;
+      }
+
+      isLoadingMore = false;
+    });
+
+  const chatBox = document.getElementById("chat-messages");
+  if (!chatBox) return;
+  chatBox.innerHTML = "";
 }
 
 function renderChatMessages(messages, partnerName, prepend = false) {
@@ -84,7 +96,10 @@ function renderChatMessages(messages, partnerName, prepend = false) {
             ${displayName}
             <time class="text-xs opacity-50">${msg.created_at ? msg.created_at.slice(0, 16).replace('T', ' ') : ""}</time>
           </div>
-          <div class="chat-bubble ${isMe ? 'bg-blue-700 text-white' : ''}">
+          <div class="chat-bubble ${isMe ? 'bg-blue-700 text-white' : ''}" style="
+  word-break: break-word;        
+  overflow-wrap: break-word;      
+  overflow-x: hidden; ">
             ${escapeHTML(msg.text)}
           </div>
           <div class="chat-footer opacity-50">
@@ -162,7 +177,10 @@ function escapeHTML(str) {
           ${displayName}
           <time class="text-xs opacity-50">${msg.created_at?.slice(0, 16).replace("T", " ") || ""}</time>
         </div>
-        <div class="chat-bubble ${isMe ? 'bg-blue-700 text-white' : ''}">
+        <div class="chat-bubble ${isMe ? 'bg-blue-700 text-white' : ''}" style="
+  word-break: break-word;        
+  overflow-wrap: break-word;      
+  overflow-x: hidden; ">
           ${msg.text}
         </div>
         <div class="chat-footer opacity-50">
@@ -195,7 +213,14 @@ function escapeHTML(str) {
     offset++;
   }
 
-  export function showToast(message = "Notification", options = {}) {
+  export function showToastU(username = "User", options = {}) {
+
+    if (username == partner) {
+        return;
+    }
+
+    const message = `New message from ${username}`;
+  
     let app = document.getElementById("app");
   
     let toastWrapper = app.querySelector("#toast-wrapper");

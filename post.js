@@ -1,3 +1,5 @@
+import { showToast } from "/posts.js";
+
 export async function fetchPostAndComments(postID, container) {
     console.log("heree fetching post");
     try {
@@ -33,7 +35,10 @@ function renderSinglePost(post, container) {
             <span class="text-sm font-semibold text-gray-900 dark:text-white">${post.Username}</span>
             <span class="text-sm font-normal text-gray-500 dark:text-gray-400">${new Date(post.CreatedAt).toLocaleString()}</span>
           </div>
-          <p class="text-sm font-normal py-2.5 text-gray-900 dark:text-white">${post.Content}</p>
+          <p class="text-sm font-normal py-2.5 text-gray-900 dark:text-white" style="white-space: pre-line;
+  word-break: break-word;        
+  overflow-wrap: break-word;      
+  overflow-x: hidden;">${post.Content}</p>
           <span class="text-xs text-gray-500 dark:text-gray-400">#${post.Category}</span>
         </div>
       </div>
@@ -74,7 +79,10 @@ function renderSinglePost(post, container) {
               <span class="text-xs font-medium text-gray-900 dark:text-white">${comment.username}</span>
               <span class="text-xs text-gray-500 dark:text-gray-400">${new Date(comment.created_at).toLocaleString()}</span>
             </div>
-            <p class="text-sm text-gray-800 dark:text-gray-200 mt-1">${comment.content}</p>
+            <p class="text-sm text-gray-800 dark:text-gray-200 mt-1"  style="white-space: pre-line;
+  word-break: break-word;        
+  overflow-wrap: break-word;      
+  overflow-x: hidden;" >${comment.content}</p>
           </div>
         </div>
       `;
@@ -82,7 +90,7 @@ function renderSinglePost(post, container) {
     });
   }
   
-function setupCommentForm() {
+  function setupCommentForm() {
     const form = document.getElementById("comment-form");
     const input = document.getElementById("comment-input");
     const container = document.getElementById("single-post-container");
@@ -93,8 +101,18 @@ function setupCommentForm() {
   
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+  
       const text = input.value.trim();
-      if (!text) return;
+  
+      if (!text) {
+        showToast("Please enter a comment.");
+        return;
+      }
+  
+      if (text.length > 200) {
+        showToast("Comment is too long. Maximum 200 characters.");
+        return;
+      }
   
       const comment = {
         post_id: parseInt(postID),
@@ -110,7 +128,11 @@ function setupCommentForm() {
           body: JSON.stringify(comment)
         });
   
-        if (!res.ok) throw new Error("Failed to submit comment");
+        if (!res.ok) {
+          const errorText = await res.text();
+          showToast(`Failed to submit comment: ${errorText}`);
+          return;
+        }
   
         const commentHTML = `
           <div class="flex items-start gap-2.5 mb-3 ml-6">
@@ -122,16 +144,20 @@ function setupCommentForm() {
                 <span class="text-xs font-medium text-gray-900 dark:text-white">${comment.username}</span>
                 <span class="text-xs text-gray-500 dark:text-gray-400">${new Date().toLocaleString()}</span>
               </div>
-              <p class="text-sm text-gray-800 dark:text-gray-200 mt-1">${comment.content}</p>
+              <p class="text-sm text-gray-800 dark:text-gray-200 mt-1" style="white-space: pre-line;
+  word-break: break-word;        
+  overflow-wrap: break-word;      
+  overflow-x: hidden;">${comment.content}</p>
             </div>
           </div>
         `;
+  
         const list = container.querySelector("#comments-list");
         list.insertAdjacentHTML("afterbegin", commentHTML);
         input.value = "";
       } catch (err) {
         console.error("Error posting comment:", err);
+        showToast("An error occurred while submitting the comment.");
       }
     });
-}
-
+  }

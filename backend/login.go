@@ -92,7 +92,7 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 
 	res, err := db.Exec(query, username, email, firstName, lastName, age, gender, password, time.Now())
 	if err != nil {
-		http.Error(w, "User already exists or invalid data", http.StatusConflict)
+		http.Error(w, "User already exists", http.StatusConflict)
 		return
 	}
 

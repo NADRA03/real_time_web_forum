@@ -93,6 +93,7 @@ func broadcastUserList(_ int) {
 	}
 
 	type Response struct {
+		Type      string `json:"type"` 
 		OnlineIDs []int  `json:"online"`
 		Users     []User `json:"users"`
 	}
@@ -105,6 +106,7 @@ func broadcastUserList(_ int) {
 		}
 
 		msg, err := json.Marshal(Response{
+			Type:      "userlist", 
 			OnlineIDs: onlineIDs,
 			Users:     users,
 		})

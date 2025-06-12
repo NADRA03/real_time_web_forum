@@ -1,7 +1,7 @@
 import { navigate } from "/navigation.js";
 import { openChatWith } from '/chat.js';
 import { appendChatMessage } from "/chat.js";
-import { showToast } from "/chat.js";
+import { showToastU } from "/chat.js";
 window.openChatWith = openChatWith;
 
 // window.addEventListener('DOMContentLoaded', () => {
@@ -55,6 +55,12 @@ export async function getSession() {
     document.addEventListener('click', (e) => {
       if (e.target && e.target.id === 'logout-button') {
         e.preventDefault();
+
+        if (socket && socket.readyState === WebSocket.OPEN) {
+          socket.close();
+        }
+      
+        localStorage.removeItem("sessionUser");
     
         fetch("/api/delete-session", {
           method: "POST",
@@ -85,17 +91,24 @@ export function setSocket() {
 
   socket.onmessage = function (event) {
     const data = JSON.parse(event.data);
-
-    if (data.type === "chat") {
-      console.log(`Message from ${data.username} (${data.from}): ${data.text}`);
-      showToast(`New message from ${data.username}&nbsp;`);
-      appendChatMessage({
-        sender_id: data.from,
-        text: data.text,
-        created_at: new Date().toISOString()
-      }, data.username);
-    } else {
-      renderUserList(data.users, data.online);
+  
+    switch (data.type) {
+      case "chat":
+        console.log(`Message from ${data.username} (${data.from}): ${data.text}`);
+        showToastU(data.username);
+        appendChatMessage({
+          sender_id: data.from,
+          text: data.text,
+          created_at: new Date().toISOString()
+        }, data.username);
+        break;
+  
+      case "userlist":
+        renderUserList(data.users, data.online);
+        break;
+  
+      default:
+        console.warn("Unknown WebSocket message type:", data);
     }
   };
 
