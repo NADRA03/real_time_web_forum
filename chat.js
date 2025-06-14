@@ -215,8 +215,10 @@ function escapeHTML(str) {
 
   export function showToastU(username = "User", options = {}) {
 
-    if (username == partner) {
-        return;
+    const chat_container = document.getElementById("chat-container");
+
+    if (username === partner && !chat_container.classList.contains("hidden")) {
+      return;
     }
 
     const message = `New message from ${username}`;
