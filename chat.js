@@ -8,6 +8,7 @@ let offset = 0;
 const limit = 10;
 let isLoadingMore = false;
 let hasMoreMessages = true;
+let typingTimer;
 
 export function openChatWith(userID, username) {
   const session = JSON.parse(localStorage.getItem("sessionUser"));
@@ -24,11 +25,35 @@ export function openChatWith(userID, username) {
   fetchMessages();
 }
 
+function attachInputTypingEvents() {
+  const input = document.getElementById("default-search");
+  if (!input) return;
+
+  input.addEventListener("keydown", () => {
+    if (socket.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify({ type: "typing", to: currentChatUserID }));
+    }
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => {
+      socket.send(JSON.stringify({ type: "stop", to: currentChatUserID }));
+    }, 2000);
+  });
+
+  input.addEventListener("blur", () => {
+    clearTimeout(typingTimer);
+    socket.readyState === WebSocket.OPEN &&
+      socket.send(JSON.stringify({ type: "stop", to: currentChatUserID }));
+  });
+}
+
 function fetchMessages() {
   const chatForm = document.getElementById("chat-form");
 
   if (chatForm) {
+    attachInputTypingEvents();
+
     chatForm.addEventListener("submit", function (e) {
+
       e.preventDefault();
 
       const input = document.getElementById("default-search");

@@ -82,6 +82,24 @@ func UserWebSocket(w http.ResponseWriter, r *http.Request) {
 			}
 
 			broadcastUserList(id)
+
+		case "typing", "stop":
+
+		var senderUsername string
+		err = db.QueryRow(`SELECT username FROM users WHERE id = ?`, userID).Scan(&senderUsername)
+		if err != nil {
+		log.Println("Failed to get sender username:", err)
+		senderUsername = "Unknown"
+		}
+
+        if rc, ok := activeUsers[msg.To]; ok {
+            rc.WriteJSON(map[string]interface{}{
+                "type":     msg.Type,   // "typing" or "stop"
+                "from":     userID,
+                "username": senderUsername, // fetched once above
+            })
+        }
+		
 		}
 	}
 }

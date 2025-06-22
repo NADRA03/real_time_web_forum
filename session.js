@@ -106,6 +106,14 @@ export function setSocket() {
       case "userlist":
         renderUserList(data.users, data.online);
         break;
+      
+      case "typing":
+        showTyping(data.username);
+        break;
+
+      case "stop":
+        hideTyping();
+        break;
   
       default:
         console.warn("Unknown WebSocket message type:", data);
@@ -119,6 +127,23 @@ export function setSocket() {
   socket.onerror = (err) => {
     console.error("WebSocket error:", err);
   };
+}
+
+function showTyping(name) {
+  const typingIndicator = document.getElementById("typing-indicator");
+  const typingName = document.getElementById("typing-name");
+
+  if (!typingIndicator || !typingName) return;
+
+  typingName.textContent = `${name} is typing`;
+  typingIndicator.classList.replace("opacity-0", "opacity-100");
+}
+
+function hideTyping() {
+  const typingIndicator = document.getElementById("typing-indicator");
+  if (!typingIndicator) return;
+
+  typingIndicator.classList.replace("opacity-100", "opacity-0");
 }
 
 function renderUserList(users, onlineIDs) {
