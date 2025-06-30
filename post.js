@@ -27,10 +27,10 @@ export async function fetchPostAndComments(postID, container) {
 function renderSinglePost(post, container) {
     const postHTML = `
       <div class="flex items-start gap-2.5 mb-4" style="margin-left: 15px; margin-top: 20px;">
-        <div class="relative inline-flex items-center justify-center w-10 h-10 overflow-hidden bg-gray-100 rounded-full dark:bg-gray-600">
+        <div class="relative inline-flex items-center justify-center w-10 h-10 overflow-hidden bg-[#FFFBDE] rounded-full dark:bg-gray-600">
           <span class="font-medium text-gray-600 dark:text-gray-300">${post.Username[0]?.toUpperCase() || '?'}</span>
         </div>
-        <div class="flex flex-col w-full max-w-[500px] leading-1.5 p-4 border-gray-200 bg-gray-100 rounded-e-xl rounded-es-xl dark:bg-gray-700">
+        <div class="flex flex-col w-full max-w-[500px] leading-1.5 p-4 border-gray-200 bg-[#FFFBDE] rounded-e-xl rounded-es-xl dark:bg-gray-700">
           <div class="flex items-center space-x-2 rtl:space-x-reverse">
             <span class="text-sm font-semibold text-gray-900 dark:text-white">${post.Username}</span>
             <span class="text-sm font-normal text-gray-500 dark:text-gray-400">${new Date(post.CreatedAt).toLocaleString()}</span>
@@ -42,18 +42,18 @@ function renderSinglePost(post, container) {
           <span class="text-xs text-gray-500 dark:text-gray-400">#${post.Category}</span>
         </div>
       </div>
-      <hr class="my-4 border-t border-gray-300 dark:border-gray-600" />
-      <h3 class="ml-4 mb-2 text-gray-700 dark:text-white font-semibold">Comments</h3>
+      <hr class="my-4 border-t border-[#FFFBDE] dark:border-gray-600" />
+      <h3 class="ml-4 mb-2 text-black dark:text-white font-semibold">Comments</h3>
       <div id="comments-list"></div>
       <div class="fixed bottom-3 left-1/2 transform -translate-x-1/2 w-full max-w-md px-4 z-50">
         <form class="w-full" id="comment-form">
           <label for="default-search" class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white">Search</label>
           <div class="relative">
             <input type="search" id="comment-input"
-              class="block w-full p-4 ps-10 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+              class="block w-full p-4 ps-10 text-sm text-gray-900 border border-gray-300 rounded-lg bg-[#FFFBDE] focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
               placeholder="Hi..." required />
             <button type="submit"
-              class="text-white absolute end-2.5 bottom-2.5 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+              class="text-[#FFFBDE] absolute end-2.5 bottom-2.5 bg-[#4682A9]  hover:bg-[#91C8E4] focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
               Comment
             </button>
           </div>
@@ -71,10 +71,10 @@ function renderSinglePost(post, container) {
     comments.forEach(comment => {
       const commentHTML = `
         <div class="flex items-start gap-2.5 mb-3 ml-6">
-          <div class="relative inline-flex items-center justify-center w-8 h-8 overflow-hidden bg-gray-200 rounded-full dark:bg-gray-600">
+          <div class="relative inline-flex items-center justify-center w-8 h-8 overflow-hidden bg-[#FFFBDE] rounded-full dark:bg-gray-600">
             <span class="text-sm text-gray-600 dark:text-gray-300">${comment.username[0]?.toUpperCase() || '?'}</span>
           </div>
-          <div class="flex flex-col max-w-[450px] p-3 bg-white rounded-lg shadow dark:bg-gray-800">
+          <div class="flex flex-col max-w-[450px] p-3 bg-[#FFFBDE] rounded-lg shadow dark:bg-gray-800">
             <div class="flex items-center space-x-2">
               <span class="text-xs font-medium text-gray-900 dark:text-white">${comment.username}</span>
               <span class="text-xs text-gray-500 dark:text-gray-400">${new Date(comment.created_at).toLocaleString()}</span>
@@ -136,10 +136,10 @@ function renderSinglePost(post, container) {
   
         const commentHTML = `
           <div class="flex items-start gap-2.5 mb-3 ml-6">
-            <div class="relative inline-flex items-center justify-center w-8 h-8 overflow-hidden bg-gray-200 rounded-full dark:bg-gray-600">
+            <div class="relative inline-flex items-center justify-center w-8 h-8 overflow-hidden bg-[#FFFBDE] rounded-full dark:bg-gray-600">
               <span class="text-sm text-gray-600 dark:text-gray-300">${comment.username[0]?.toUpperCase()}</span>
             </div>
-            <div class="flex flex-col max-w-[450px] p-3 bg-white rounded-lg shadow dark:bg-gray-800">
+            <div class="flex flex-col max-w-[450px] p-3 bg-[#FFFBDE] rounded-lg shadow dark:bg-gray-800">
               <div class="flex items-center space-x-2">
                 <span class="text-xs font-medium text-gray-900 dark:text-white">${comment.username}</span>
                 <span class="text-xs text-gray-500 dark:text-gray-400">${new Date().toLocaleString()}</span>

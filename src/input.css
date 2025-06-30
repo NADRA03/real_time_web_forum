@@ -1,3 +1,10 @@
 @import "tailwindcss";
 @plugin "daisyui";
 @import "preline/variants.css";
+
+:root {
+  --hover-color: #c1e0ef;
+  --primary-color: #1D4ED8;
+  --danger-color: #DC2626;
+  --text-muted: #6B7280;
+}

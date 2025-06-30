@@ -163,12 +163,12 @@ function renderUserList(users, onlineIDs) {
       const initial = user.Username?.[0]?.toUpperCase() || "?";
 
       const html = `
-       <div class="hs-tooltip inline-block">
+        <div class="hs-tooltip inline-block">
           <a class="hs-tooltip-toggle relative inline-block cursor-pointer" ${isOnline ? `onclick="openChatWith(${user.ID}, '${user.Username}')"` : ""}>
-            <div class="relative inline-flex items-center justify-center size-16 overflow-hidden bg-gray-100 rounded-full dark:bg-gray-600">
+            <div class="relative inline-flex items-center justify-center size-16 overflow-hidden bg-[#91C8E4] rounded-full dark:bg-gray-600">
               <span class="font-medium text-gray-600 dark:text-gray-300">${initial}</span>
             </div>
-            <span class="absolute bottom-0 end-0 block size-4 rounded-full ring-2 ring-white ${dotColor} dark:ring-neutral-900"></span>
+            <span class="absolute bottom-0 end-0 block size-4 rounded-full ring-2 ring-[#FFFBDE] ${dotColor} dark:ring-neutral-900" ></span>
             <div class="hs-tooltip-content hs-tooltip-shown:opacity-100 hs-tooltip-shown:visible opacity-0 transition-opacity inline-block absolute invisible z-10 py-2 px-3 bg-gray-900 text-sm font-medium text-white rounded-lg shadow-2xs dark:bg-neutral-700" role="tooltip">
               ${tooltip}
             </div>

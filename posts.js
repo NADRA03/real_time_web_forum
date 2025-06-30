@@ -30,10 +30,10 @@ function renderPosts(posts, container) {
     wrapper.style.marginTop = "20px";
     wrapper.innerHTML = `
       <div class="flex items-start gap-2.5 mb-4" style="margin-left: 15px;">
-        <div class="relative inline-flex items-center justify-center w-10 h-10 overflow-hidden bg-gray-100 rounded-full dark:bg-gray-600">
+        <div class="relative inline-flex items-center justify-center w-10 h-10 overflow-hidden bg-[#FFFBDE] rounded-full dark:bg-gray-600">
           <span class="font-medium text-gray-600 dark:text-gray-300">${post.Username[0]?.toUpperCase() || '?'}</span>
         </div>
-        <div class="flex flex-col w-full max-w-[500px] leading-1.5 p-4 border-gray-200 bg-gray-100 rounded-e-xl rounded-es-xl dark:bg-gray-700 group-hover:bg-gray-200 dark:group-hover:bg-gray-600">
+        <div class="flex flex-col w-full max-w-[500px] leading-1.5 p-4 border-gray-200 bg-[#FFFBDE] rounded-e-xl rounded-es-xl dark:bg-gray-700 group-hover:bg-[#91C8E4] dark:group-hover:bg-gray-600">
           <div class="flex items-center space-x-2 rtl:space-x-reverse">
             <span class="text-sm font-semibold text-gray-900 dark:text-white">${post.Username}</span>
             <span class="text-sm font-normal text-gray-500 dark:text-gray-400">${new Date(post.CreatedAt).toLocaleTimeString()}</span>
@@ -120,11 +120,11 @@ function renderSinglePost(post, container) {
   wrapper.className = 'cursor-pointer group';
   wrapper.style.marginTop = "20px";
   wrapper.innerHTML = `
-    <div class="flex items-start gap-2.5 mb-4" style="margin-left: 15px;">
-      <div class="relative inline-flex items-center justify-center w-10 h-10 overflow-hidden bg-gray-100 rounded-full dark:bg-gray-600">
+    <div class="flex items-start gap-2.5 mb-4" style="margin-left: 15px;" >
+      <div class="relative inline-flex items-center justify-center w-10 h-10 overflow-hidden bg-[#FFFBDE] rounded-full dark:bg-gray-600">
         <span class="font-medium text-gray-600 dark:text-gray-300">${user.username[0]?.toUpperCase() || '?'}</span>
       </div>
-        <div class="flex flex-col w-full max-w-[500px] leading-1.5 p-4 border-gray-200 bg-gray-100 rounded-e-xl rounded-es-xl dark:bg-gray-700 group-hover:bg-gray-200 dark:group-hover:bg-gray-600">
+        <div class="flex flex-col w-full max-w-[500px] leading-1.5 p-4 border-gray-200 bg-[#FFFBDE] rounded-e-xl rounded-es-xl dark:bg-gray-700 group-hover:bg-[#91C8E4] dark:group-hover:bg-gray-600">
         <div class="flex items-center space-x-2 rtl:space-x-reverse">
           <span class="text-sm font-semibold text-gray-900 dark:text-white">${user.username}</span>
           <span class="text-sm font-normal text-gray-500 dark:text-gray-400">${new Date(post.CreatedAt).toLocaleTimeString()}</span>
